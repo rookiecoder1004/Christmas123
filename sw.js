@@ -1,0 +1,6 @@
+const PREFIX='happy-teens-056-edited-pwa-';
+const CACHE="happy-teens-056-edited-pwa-2f409720ca";
+const FILES=['./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{const cache=await caches.open(CACHE);try{const res=await fetch(req);if(res.ok){await cache.put(req,res.clone()).catch(()=>{});if(req.mode==='navigate'&&[self.registration.scope,new URL('index.html',self.registration.scope).href].includes(new URL(req.url).origin+new URL(req.url).pathname))await cache.put(new URL('index.html',self.registration.scope).href,res.clone()).catch(()=>{});}return res;}catch(err){return await cache.match(req)||(req.mode==='navigate'?await cache.match(new URL('index.html',self.registration.scope).href):null)||Response.error();}})());});
